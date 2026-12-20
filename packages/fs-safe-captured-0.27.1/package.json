@@ -1,0 +1,172 @@
+{
+  "name": "@aurotrone/fs-safe-captured-0.27.1",
+  "version": "0.27.1",
+  "description": "Capability-style filesystem roots for Node.js apps that handle untrusted relative paths.",
+  "keywords": [
+    "filesystem",
+    "aurotrone",
+    "path-traversal",
+    "security",
+    "typescript"
+  ],
+  "homepage": "https://fs-safe.io",
+  "bugs": {
+    "url": "https://github.com/aurotrone/fs-safe/issues"
+  },
+  "license": "MIT",
+  "author": "Aurotrone Team <dev@aurotrone.ai>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aurotrone/fs-safe.git"
+  },
+  "files": [
+    "dist/archive-parser.wasm",
+    "dist/windows-security-helper.exe",
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "docs/**/*.md",
+    "docs/assets/readme-banner.jpg",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./root": {
+      "types": "./dist/root.d.ts",
+      "default": "./dist/root.js"
+    },
+    "./copy": {
+      "types": "./dist/copy.d.ts",
+      "default": "./dist/copy.js"
+    },
+    "./guest": {
+      "types": "./dist/guest.d.ts",
+      "default": "./dist/guest.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    },
+    "./path": {
+      "types": "./dist/path.d.ts",
+      "default": "./dist/path.js"
+    },
+    "./output": {
+      "types": "./dist/output.d.ts",
+      "default": "./dist/output.js"
+    },
+    "./advanced": {
+      "types": "./dist/advanced.d.ts",
+      "default": "./dist/advanced.js"
+    },
+    "./json": {
+      "types": "./dist/json.d.ts",
+      "default": "./dist/json.js"
+    },
+    "./store": {
+      "types": "./dist/store.d.ts",
+      "default": "./dist/store.js"
+    },
+    "./secret": {
+      "types": "./dist/secret.d.ts",
+      "default": "./dist/secret.js"
+    },
+    "./pipe": {
+      "types": "./dist/pipe.d.ts",
+      "default": "./dist/pipe.js"
+    },
+    "./permissions": {
+      "types": "./dist/permissions-public.d.ts",
+      "default": "./dist/permissions-public.js"
+    },
+    "./secure-file": {
+      "types": "./dist/secure-file.d.ts",
+      "default": "./dist/secure-file.js"
+    },
+    "./file-lock": {
+      "types": "./dist/file-lock.d.ts",
+      "default": "./dist/file-lock.js"
+    },
+    "./watch": {
+      "types": "./dist/watch.d.ts",
+      "default": "./dist/watch.js"
+    },
+    "./walk": {
+      "types": "./dist/walk.d.ts",
+      "default": "./dist/walk.js"
+    },
+    "./temp": {
+      "types": "./dist/temp.d.ts",
+      "default": "./dist/temp.js"
+    },
+    "./secure-temp-root": {
+      "types": "./dist/secure-temp-dir.d.ts",
+      "default": "./dist/secure-temp-dir.js"
+    },
+    "./atomic": {
+      "types": "./dist/atomic.d.ts",
+      "default": "./dist/atomic.js"
+    },
+    "./durability": {
+      "types": "./dist/durability.d.ts",
+      "default": "./dist/durability.js"
+    },
+    "./archive": {
+      "types": "./dist/archive.d.ts",
+      "default": "./dist/archive.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "default": "./dist/errors.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    },
+    "./test-hooks": {
+      "types": "./dist/test-hooks.d.ts",
+      "default": "./dist/test-hooks.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "optionalDependencies": {
+    "@aurotrone/fs-safe-darwin-arm64": "0.27.1",
+    "@aurotrone/fs-safe-darwin-x64": "0.27.1",
+    "@aurotrone/fs-safe-freebsd-arm64": "0.27.1",
+    "@aurotrone/fs-safe-freebsd-x64": "0.27.1",
+    "@aurotrone/fs-safe-linux-arm64-gnu": "0.27.1",
+    "@aurotrone/fs-safe-linux-arm64-musl": "0.27.1",
+    "@aurotrone/fs-safe-linux-x64-gnu": "0.27.1",
+    "@aurotrone/fs-safe-linux-x64-musl": "0.27.1",
+    "@aurotrone/fs-safe-win32-arm64-msvc": "0.27.1",
+    "@aurotrone/fs-safe-win32-x64-msvc": "0.27.1",
+    "jszip": "^3.10.2"
+  },
+  "devDependencies": {
+    "@emnapi/runtime": "2.0.0-beta.2",
+    "@napi-rs/cli": "3.10.9",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "5.0.5",
+    "acorn": "8.19.0",
+    "fast-check": "^4.10.2",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0",
+    "sigstore": "5.0.0",
+    "tar": "7.5.22",
+    "typescript": "^7.0.2",
+    "vite": "8.3.5",
+    "vitest": "^5.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.15.0"
+}
