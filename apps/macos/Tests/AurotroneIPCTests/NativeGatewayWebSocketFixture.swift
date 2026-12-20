@@ -1,1 +1,1 @@
-../../../shared/OpenClawKit/Tests/OpenClawKitTests/NativeGatewayWebSocketFixture.swift
+../../../shared/AurotroneKit/Tests/AurotroneKitTests/NativeGatewayWebSocketFixture.swift

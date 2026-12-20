@@ -1,1 +1,1 @@
-../../../shared/OpenClawKit/Tests/OpenClawKitTests/GatewayTLSStoreFixture.swift
+../../../shared/AurotroneKit/Tests/AurotroneKitTests/GatewayTLSStoreFixture.swift
