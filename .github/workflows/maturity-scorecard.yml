@@ -216,7 +216,7 @@ jobs:
           fi
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout selected ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

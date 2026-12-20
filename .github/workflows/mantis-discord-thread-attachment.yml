@@ -131,7 +131,7 @@ jobs:
           fetch-depth: 0
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Setup Node environment
         uses: ./.github/actions/setup-node-env

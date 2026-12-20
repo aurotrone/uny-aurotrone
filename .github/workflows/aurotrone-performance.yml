@@ -103,7 +103,7 @@ jobs:
       cache_write_allowed: ${{ steps.candidate_trust.outputs.cache_write_allowed }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout target metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -262,7 +262,7 @@ jobs:
 
       - name: Prepare Git owner
         if: steps.lane.outputs.run == 'true'
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout Aurotrone
         if: steps.lane.outputs.run == 'true'
@@ -487,7 +487,7 @@ jobs:
       FAIL_ON_REGRESSION: ${{ inputs.fail_on_regression || 'false' }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout Aurotrone source target
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -673,7 +673,7 @@ jobs:
 
       - name: Prepare Git owner
         if: steps.lane.outputs.run == 'true'
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout performance publisher helper
         if: steps.lane.outputs.run == 'true'
@@ -1029,7 +1029,7 @@ jobs:
           fi
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout Gateway concurrency target
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1708,7 +1708,7 @@ jobs:
           [[ "$TARGET_REF" == "$WORKFLOW_SHA" ]]
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
+        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout exact pilot source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
